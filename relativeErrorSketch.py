@@ -99,7 +99,7 @@ class RelativeErrorSketch:
             self.compactors[h].mergeIntoSelf(other.compactors[h])
         self.N += other.N
         self.size = sum(len(c) for c in self.compactors)
-        if self.size >= self.maxNomSize:
+        while self.size >= self.maxNomSize:
             self.compress()
         assert(self.size < self.maxNomSize)
     
@@ -275,7 +275,7 @@ class RelativeCompactor(list):
         self.state += 1
     
     def ensureEnoughSections(self):
-        if self.numCompactions >= 2**(self.numSections - 1): # make the number of sections larger 
+        while self.numCompactions >= 2**(self.numSections - 1) and self.sectionSize >= SMALLEST_MEANINGFUL_SECTION_SIZE: # make the number of sections larger 
             self.numSections *= 2 # basically, a doubling strategy on log_2(number of compactions)
             self.sectionSizeF = self.sectionSizeF / sqrt(2) # decreasing section size so that it equals roughly initial size / sqrt(log_2 (number of compactions)
             self.sectionSize = int(self.sectionSizeF)
